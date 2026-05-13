@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>地図記号クイズ</title>
+  <style>
+    :root{--bg:#fff8e8;--card:#fff;--ink:#332b2b;--main:#ff8fb1;--sub:#7ed6df;--accent:#ffd166;--ok:#45b36b;--ng:#ef476f;--line:#eadfd2;--shadow:0 12px 24px rgba(70,50,30,.14)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;min-height:100%;overflow:hidden;touch-action:manipulation}
+    body{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 12%,#ffe2ec 0 74px,transparent 76px),radial-gradient(circle at 88% 18%,#dcf7fb 0 86px,transparent 88px),radial-gradient(circle at 18% 88%,#fff0b8 0 90px,transparent 92px),var(--bg);padding:constant(safe-area-inset-top) constant(safe-area-inset-right) constant(safe-area-inset-bottom) constant(safe-area-inset-left);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    .app{width:100vw;height:100vh;max-width:1100px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+    header{background:linear-gradient(135deg,#fff,#fff5fa);border:3px solid #fff;border-radius:24px;padding:12px 16px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+    h1{margin:0;font-size:34px;letter-spacing:.04em;line-height:1.1}.lead{font-size:15px;font-weight:700}.mascot{font-size:38px;filter:drop-shadow(0 4px 0 #ffe0ec)}
+    #setup{display:grid;grid-template-columns:1fr 1fr 210px;gap:10px;flex:0 0 auto}.panel{background:rgba(255,255,255,.92);border:2px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 6px 14px rgba(80,60,40,.08)}.label{font-weight:900;margin-bottom:6px;font-size:15px}.seg{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:0;border-radius:999px;padding:11px 16px;background:#f2eee8;color:var(--ink);font-weight:900;font-size:16px;cursor:pointer;transition:.12s transform,.12s box-shadow,.12s background;touch-action:manipulation;min-height:48px}button:active{transform:scale(.98)}button.active{background:var(--main);color:#fff;box-shadow:0 5px 0 #e67b9b}.start{background:var(--sub);color:#07343a;box-shadow:0 6px 0 #62b4c1;width:100%;height:100%;font-size:20px;border-radius:18px}.home{background:var(--accent);box-shadow:0 6px 0 #e6ad3f;border-radius:18px;font-size:20px}
+    main{background:var(--card);border-radius:26px;border:3px solid #fff;box-shadow:var(--shadow);padding:14px;flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;flex:0 0 auto}.pill{display:inline-flex;align-items:center;gap:6px;background:#fff1b7;border:2px solid #ffe082;border-radius:999px;padding:8px 13px;font-weight:900}.bar{height:18px;background:#f3eadf;border-radius:999px;overflow:hidden;flex:1;min-width:200px;border:2px solid #fff}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bd3dd,#ffd166,#ff9fba);border-radius:999px;transition:.3s}
+    .quiz{display:grid;grid-template-columns:.95fr 1.2fr;gap:16px;align-items:stretch;flex:1;min-height:0}.symbolBox{border:4px dashed #bde7ed;border-radius:26px;background:#fbffff;display:flex;align-items:center;justify-content:center;padding:18px;position:relative;min-height:0}.symbolBox:before{content:"これは なあに？";position:absolute;top:10px;left:14px;background:#fff;border-radius:999px;padding:6px 12px;font-weight:900;color:#4e9aa5}.symbol{width:min(36vw,240px);height:min(36vw,240px);stroke:#2d2929;stroke-width:7.5;fill:none;stroke-linecap:square;stroke-linejoin:miter}.symbol .thin{stroke-width:5}.symbol .fill{fill:#2d2929;stroke:none}.symbol .round{stroke-linecap:round;stroke-linejoin:round}.choicesWrap{display:flex;flex-direction:column;min-height:0}.choices{display:grid;gap:12px}.choice{width:100%;text-align:left;background:#fff;border:3px solid #f0dfcf;border-radius:22px;padding:12px 15px;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 #ead8c7}.choice .emoji{font-size:36px;width:48px;text-align:center}.choice .txt{font-size:25px;font-weight:900}.choice.correct{border-color:#80d99b;background:#eefff3;box-shadow:0 5px 0 #9edfb0}.choice.wrong{border-color:#ff9ab2;background:#fff0f4;box-shadow:0 5px 0 #ffc2d0}.feedback{font-size:21px;font-weight:900;min-height:34px;margin-top:12px;text-align:center}.next{display:none;margin:8px auto 0;background:var(--accent);box-shadow:0 6px 0 #e6ad3f;border-radius:18px;font-size:20px}.result{text-align:center;padding:22px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:0}.hanamaru{font-size:112px;line-height:1;animation:pop .45s ease both}@keyframes pop{0%{transform:scale(.2) rotate(-15deg);opacity:0}80%{transform:scale(1.1) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}.reviewList{display:grid;gap:8px;margin:12px auto;max-width:680px;width:100%;text-align:left}.reviewItem{background:#fffaf0;border:2px solid #f1ddbd;border-radius:18px;padding:9px 12px;font-weight:900;display:flex;gap:10px;align-items:center}.smallSvg{width:50px;height:50px;stroke:#2d2929;stroke-width:7.5;fill:none;stroke-linecap:square;stroke-linejoin:miter;flex:0 0 auto}.hidden{display:none!important}
+    @media (max-width:820px){.app{padding:9px}header{padding:10px 13px;border-radius:22px}h1{font-size:29px}.lead{font-size:14px}#setup{grid-template-columns:1fr 1fr;gap:8px}.start{grid-column:1/3;height:58px}.quiz{grid-template-columns:1fr;grid-template-rows:.9fr 1.1fr;gap:10px}.symbol{width:190px;height:190px}.choices{gap:9px}.choice{min-height:58px}.choice .txt{font-size:22px}.hanamaru{font-size:96px}}
+    @media (orientation:landscape) and (max-height:780px){.app{padding:8px;gap:8px}header{padding:9px 13px}h1{font-size:28px}.lead{font-size:13px}#setup{grid-template-columns:1fr 1fr 190px}.panel{padding:8px}.quiz{grid-template-columns:.9fr 1.15fr}.symbol{width:min(30vw,210px);height:min(30vw,210px)}.choice{min-height:56px}.choice .txt{font-size:22px}.result{padding:10px}.hanamaru{font-size:92px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>地図記号クイズ</h1></div>
+    <div class="mascot">🗺️</div>
+  </header>
+  <section id="setup">
+    <div class="panel"><div class="label">ことばモード</div><div class="seg" id="wordModeBtns"><button class="active" data-mode="kanji">漢字</button><button data-mode="hira">ひらがな</button></div></div>
+    <div class="panel"><div class="label">むずかしさ</div><div class="seg" id="levelBtns"><button class="active" data-level="easy">初級</button><button data-level="normal">中級</button><button data-level="hard">上級</button></div></div>
+    <button class="start" id="startBtn">スタート</button>
+  </section>
+  <main id="main"><div class="result"><div class="hanamaru">🗺️</div><h2>スタートをおしてね!</h2><p>地図記号を見て、正しい名前をえらぼう。</p></div></main>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const SYMBOLS={
+police:'<circle cx="50" cy="50" r="36"/><path d="M25 25 L75 75 M75 25 L25 75"/>',
+fire:'<path d="M22 18 C22 48 34 62 50 62 C66 62 78 48 78 18 M50 62 V88"/>',
+hospital:'<path d="M20 16 H80 V62 L50 86 L20 62Z"/><path d="M50 31 V67 M32 49 H68"/>',
+post:'<circle cx="50" cy="50" r="40"/><path d="M18 32 H82 M18 50 H82 M50 50 V90"/>',
+school:'<path d="M18 24 H82 M50 12 V24 M25 30 L75 82 M75 30 L25 82"/>',
+city:'<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="18"/>',
+town:'<circle cx="50" cy="50" r="31"/>',
+government:'<circle cx="50" cy="64" r="24"/><path d="M50 10 V40"/><circle class="fill" cx="30" cy="18" r="4"/><circle class="fill" cx="70" cy="18" r="4"/>',
+court:'<path d="M50 14 L76 60 H24 Z"/><path d="M50 60 V84 M35 84 H65"/>',
+prosecutor:'<path class="fill" d="M50 12 L70 48 H56 V86 H44 V48 H30 Z"/>',
+zeimusho:'<path d="M50 10 V26 M50 26 L78 40 L50 54 L22 40 Z M50 54 V70"/>',
+shrine:'<path d="M20 18 H80 M32 34 H68 M32 18 V60 M68 18 V60"/>',
+temple:'<path d="M18 18 H50 V50 H82 V18 M50 18 V50 H18 V82 M18 50 H50 V82 H82 M82 50 H50"/>',
+library:'<path class="round" d="M18 25 C32 14 43 18 50 25 C57 18 68 14 82 25 V78 C68 67 57 70 50 78 C43 70 32 67 18 78Z"/>',
+factory:'<circle cx="50" cy="50" r="21"/><path d="M50 12 V22 M50 78 V88 M12 50 H22 M78 50 H88 M23 23 L31 31 M77 23 L69 31 M23 77 L31 69 M77 77 L69 69"/>',
+bank:'<path class="round" d="M31 18 C43 9 57 9 69 18 C60 28 61 40 70 49 C57 58 43 58 30 49 C39 40 40 28 31 18Z"/>',
+museum:'<path d="M18 35 L50 16 L82 35 Z M25 35 V78 M40 35 V78 M60 35 V78 M75 35 V78 M18 78 H82"/>',
+elder:'<path d="M10 34 L50 10 L90 34 M22 34 V82 M78 34 V82 M8 82 H92 M40 54 V40 Q50 26 60 40 V82"/>',
+triangulation:'<path d="M50 22 L78 74 H22 Z"/><circle class="fill" cx="50" cy="57" r="5"/>',
+bench:'<rect x="25" y="25" width="50" height="50"/><circle class="fill" cx="50" cy="50" r="7"/>',
+onsen:'<path d="M30 68 C40 61, 40 51, 32 43 C24 35, 24 25, 31 17 M48 70 C58 62, 58 52, 50 44 C42 36, 42 26, 49 17 M66 68 C76 61, 76 51, 68 43 C60 35, 60 25, 67 17 M18 72 C18 84, 32 88, 50 88 C68 88, 82 84, 82 72"/>',
+windmill:'<circle cx="50" cy="40" r="18"/><path d="M41 25 L34 11 M68 36 L84 31 M38 56 L28 70 M50 58 V88 M33 88 H67"/>',
+rice:'<path d="M35 18 V82 M65 18 V82"/>',
+field:'<path d="M35 30 L50 45 L65 30"/>',
+orchard:'<path d="M50 12 V36"/><circle cx="50" cy="58" r="20"/>',
+koban:'<path d="M24 20 L76 80 M76 20 L24 80"/>',
+bridge:'<path d="M8 18 L22 42 H78 L92 18 M8 82 L22 58 H78 L92 82"/>'
+};
+const DATA=[
+{id:'police',kanji:'警察署',hira:'けいさつしょ',emoji:'👮',level:'easy'},
+{id:'fire',kanji:'消防署',hira:'しょうぼうしょ',emoji:'🚒',level:'easy'},
+{id:'hospital',kanji:'病院',hira:'びょういん',emoji:'🏥',level:'easy'},
+{id:'post',kanji:'郵便局',hira:'ゆうびんきょく',emoji:'📮',level:'easy'},
+{id:'school',kanji:'学校',hira:'がっこう',emoji:'🏫',level:'easy'},
+{id:'city',kanji:'市役所',hira:'しやくしょ',emoji:'🏢',level:'easy'},
+{id:'town',kanji:'町村役場',hira:'ちょうそんやくば',emoji:'🏢',level:'normal'},
+{id:'government',kanji:'官公署',hira:'かんこうしょ',emoji:'🏛️',level:'hard'},
+{id:'court',kanji:'裁判所',hira:'さいばんしょ',emoji:'⚖️',level:'normal'},
+{id:'prosecutor',kanji:'検察庁',hira:'けんさつちょう',emoji:'⚖️',level:'hard'},
+{id:'zeimusho',kanji:'税務署',hira:'ぜいむしょ',emoji:'💴',level:'hard'},
+{id:'shrine',kanji:'神社',hira:'じんじゃ',emoji:'⛩️',level:'normal'},
+{id:'temple',kanji:'寺院',hira:'じいん',emoji:'🛕',level:'normal'},
+{id:'library',kanji:'図書館',hira:'としょかん',emoji:'📚',level:'easy'},
+{id:'factory',kanji:'工場',hira:'こうじょう',emoji:'🏭',level:'easy'},
+{id:'bank',kanji:'銀行',hira:'ぎんこう',emoji:'🏦',level:'normal'},
+{id:'museum',kanji:'博物館',hira:'はくぶつかん',emoji:'🏛️',level:'normal'},
+{id:'elder',kanji:'老人ホーム',hira:'ろうじんホーム',emoji:'👴👵',level:'easy'},
+{id:'triangulation',kanji:'三角点',hira:'さんかくてん',emoji:'📍',level:'hard'},
+{id:'bench',kanji:'水準点',hira:'すいじゅんてん',emoji:'📍',level:'hard'},
+{id:'onsen',kanji:'温泉',hira:'おんせん',emoji:'♨️',level:'normal'},
+{id:'windmill',kanji:'風車',hira:'ふうしゃ',emoji:'🌬️',level:'hard'},
+{id:'rice',kanji:'田',hira:'た',emoji:'🌾',level:'normal'},
+{id:'field',kanji:'畑',hira:'はたけ',emoji:'🥕',level:'normal'},
+{id:'orchard',kanji:'果樹園',hira:'かじゅえん',emoji:'🍎',level:'normal'},
+{id:'bridge',kanji:'橋',hira:'はし',emoji:'🌉',level:'normal'},
+{id:'koban',kanji:'交番',hira:'こうばん',emoji:'👮',level:'easy'}
+];
+const state={wordMode:'kanji',level:'easy',questions:[],index:0,score:0,misses:[],locked:false,review:false};
+const setup=document.getElementById('setup'),main=document.getElementById('main');
+function svg(id,cls='symbol'){return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${SYMBOLS[id]}</svg>`}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function label(item){return state.wordMode==='hira'?item.hira:item.kanji}
+function levels(){return state.level==='easy'?['easy']:state.level==='normal'?['easy','normal']:['easy','normal','hard']}
+function pool(){return DATA.filter(x=>levels().includes(x.level))}
+function makeQuestions(p,count=5){return shuffle(p).slice(0,count)}
+function makeChoices(answer,p){const wrong=shuffle(p.filter(x=>x.id!==answer.id)).slice(0,2);return shuffle([answer,...wrong])}
+function resetHome(){setup.classList.remove('hidden');state.questions=[];state.index=0;state.score=0;state.misses=[];state.locked=false;state.review=false;main.innerHTML='<div class="result"><div class="hanamaru">🌸</div><h2>スタートをおしてね</h2><p>地図記号を見て、正しい名前をえらぼう。</p></div>'}
+function start(review=false){setup.classList.add('hidden');state.review=review;state.index=0;state.score=0;state.locked=false;state.questions=review?state.misses:makeQuestions(pool(),5);if(!review)state.misses=[];renderQuestion()}
+function renderQuestion(){const q=state.questions[state.index];const choices=makeChoices(q,pool().length>=3?pool():DATA);const progress=(state.index/state.questions.length)*100;main.innerHTML=`<div class="topline"><div class="pill">${state.review?'おさらい':'もんだい'} ${state.index+1}/${state.questions.length}</div><div class="bar"><span style="width:${progress}%"></span></div><div class="pill">正かい ${state.score}</div></div><div class="quiz"><div class="symbolBox">${svg(q.id)}</div><div class="choicesWrap"><div class="choices">${choices.map(c=>`<button class="choice" data-id="${c.id}">${state.wordMode==='hira'?`<span class="emoji">${c.emoji}</span>`:''}<span class="txt">${label(c)}</span></button>`).join('')}</div><div class="feedback" id="feedback"></div><button class="next" id="nextBtn">つぎへ</button></div></div>`;document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>answer(b,q)))}
+function answer(btn,q){if(state.locked)return;state.locked=true;const ok=btn.dataset.id===q.id;if(ok)state.score++;else if(!state.review&&!state.misses.some(x=>x.id===q.id))state.misses.push(q);document.querySelectorAll('.choice').forEach(b=>{if(b.dataset.id===q.id)b.classList.add('correct');else if(b===btn)b.classList.add('wrong');b.disabled=true});document.getElementById('feedback').textContent=ok?'せいかい！すごい！':'おしい！正かいは「'+label(q)+'」';const next=document.getElementById('nextBtn');next.style.display='block';next.onclick=()=>{state.index++;state.locked=false;state.index>=state.questions.length?finish():renderQuestion()}}
+function finish(){if(!state.review&&state.misses.length>0){main.innerHTML=`<div class="result"><div class="hanamaru">📘</div><h2>おさらいをしよう</h2><p>まちがえた問題だけ、もう一度チャレンジ。</p><div class="reviewList">${state.misses.map(m=>`<div class="reviewItem">${svg(m.id,'smallSvg')}<span>${state.wordMode==='hira'?m.emoji+' ':''}${label(m)}</span></div>`).join('')}</div><button class="start" id="reviewBtn">おさらい問題へ</button><button class="home" id="homeBtn">さいしょにもどる</button></div>`;document.getElementById('reviewBtn').onclick=()=>start(true);document.getElementById('homeBtn').onclick=resetHome;return}const perfect=!state.review&&state.misses.length===0;main.innerHTML=`<div class="result"><div class="hanamaru">${perfect?'💮':'🌟'}</div><h2>${perfect?'全問正解！花丸！':'おさらいクリア！'}</h2><p>${perfect?'地図記号マスターに一歩前進。':'よくがんばりました。まちがいは人間の仕様です。'}</p><button class="home" id="homeBtn">さいしょにもどる</button></div>`;document.getElementById('homeBtn').onclick=resetHome}
+document.getElementById('startBtn').onclick=()=>start(false);document.querySelectorAll('#wordModeBtns button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#wordModeBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.wordMode=b.dataset.mode});document.querySelectorAll('#levelBtns button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#levelBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.level=b.dataset.level});
+</script>
+</body>
+</html>
